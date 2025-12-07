@@ -1,0 +1,157 @@
+<div class="products-container">
+  <!-- Error Message -->
+  @if (error) {
+    <div class="error-banner" role="alert">
+      <span class="error-icon">⚠️</span>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (products.length === 0 && !isLoading && !error) {
+    <div class="empty-state">
+      <p class="empty-icon">📦</p>
+      <p class="empty-text">No products found. Try a different search.</p>
+    </div>
+  }
+
+  <!-- Products Grid -->
+  @if (products.length > 0) {
+    <div class="products-grid">
+      @for (product of products; track trackByProductId($index, product)) {
+        @if (editingProductId === product.id) {
+          <!-- Edit Mode -->
+          <div class="product-card editing">
+            <form [formGroup]="getEditForm(product)" class="edit-form">
+              <h3>Edit Product</h3>
+              
+              <div class="form-group">
+                <label for="title-{{ product.id }}">Title</label>
+                <input 
+                  [id]="'title-' + product.id"
+                  type="text" 
+                  formControlName="title"
+                  class="form-input"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="description-{{ product.id }}">Description</label>
+                <textarea 
+                  [id]="'description-' + product.id"
+                  formControlName="description"
+                  class="form-textarea"
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="price-{{ product.id }}">Price ($)</label>
+                  <input 
+                    [id]="'price-' + product.id"
+                    type="number" 
+                    formControlName="price"
+                    class="form-input"
+                    step="0.01"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="stock-{{ product.id }}">Stock</label>
+                  <input 
+                    [id]="'stock-' + product.id"
+                    type="number" 
+                    formControlName="stock"
+                    class="form-input"
+                  />
+                </div>
+              </div>
+
+              <div class="edit-actions">
+                <button 
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="saveEdit(product)"
+                  [disabled]="getEditForm(product).invalid"
+                >
+                  Save Changes
+                </button>
+                <button 
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="onCancelEdit()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        } @else {
+          <!-- View Mode -->
+          <div class="product-card">
+            <div class="product-image-wrapper">
+              <img 
+                [src]="product.thumbnail" 
+                [alt]="product.title"
+                class="product-image"
+                loading="lazy"
+              />
+              @if (product.discountPercentage > 0) {
+                <span class="discount-badge">-{{ product.discountPercentage }}%</span>
+              }
+            </div>
+
+            <div class="product-content">
+              <h3 class="product-title">{{ product.title }}</h3>
+              
+              <p class="product-description">
+                {{ product.description.length > 100 ? (product.description | slice:0:100) + '...' : product.description }}
+              </p>
+
+              <div class="product-meta">
+                <span class="category-badge">{{ product.category }}</span>
+                <span class="rating">
+                  ⭐ {{ product.rating.toFixed(1) }} ({{ product.stock }} in stock)
+                </span>
+              </div>
+
+              <div class="product-pricing">
+                <span class="price">${{ product.price.toFixed(2) }}</span>
+                @if (product.discountPercentage > 0) {
+                  <span class="discounted-price">
+                    ${{ getDiscountedPrice(product.price, product.discountPercentage).toFixed(2) }}
+                  </span>
+                }
+              </div>
+
+              <button 
+                type="button"
+                class="btn btn-edit"
+                (click)="onStartEdit(product.id)"
+              >
+                ✏️ Edit
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Loading and Pagination Info -->
+    <div class="pagination-info">
+      <p>Showing {{ displayCount }} of {{ totalProducts }} products</p>
+      @if (isLoading) {
+        <p class="loading-text">Loading more products...</p>
+      }
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading && products.length === 0) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+  }
+</div>
